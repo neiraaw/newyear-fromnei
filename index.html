@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>happy new year :)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Gaegu&family=Gochi+Hand&display=swap" rel="stylesheet">
+
+
+<style>
+* {
+  box-sizing: border-box;
+  font-family: 'Gochi Hand', sans-serif;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: radial-gradient(circle at top, #1b2735, #090a0f);
+  overflow: auto;
+  color: #fff;
+}
+
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+.screen {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+}
+
+h1 {
+  font-family: 'Indie Flower', cursive;
+  font-size: 3rem;
+  cursor: pointer;
+  animation: pulse 2s infinite;
+}
+
+.hidden {
+  display: none;
+}
+
+input {
+  padding: 12px 18px;
+  border-radius: 25px;
+  border: none;
+  font-size: 1rem;
+  margin-top: 15px;
+  text-align: center;
+}
+
+button {
+  margin-top: 20px;
+  padding: 10px 28px;
+  border-radius: 25px;
+  border: none;
+  cursor: pointer;
+  background: #ffd369;
+  font-size: 1rem;
+}
+
+#text {
+  font-family: 'Gaegu', cursive;
+  max-width: 650px;
+  line-height: 1.9;
+  font-size: 1.25rem;
+  white-space: pre-line;
+
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  from { text-shadow: 0 0 10px #ffd369; }
+  to { text-shadow: 0 0 25px #fff; }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.pop {
+  animation: popIn 0.4s ease;
+}
+
+@keyframes popIn {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+<canvas id="confetti"></canvas>
+
+<!-- Screen 1 -->
+<div class="screen" id="s1">
+  <h1 onclick="next()">Happy New Yeaarr !! XD</h1>
+  <p>(klik teks di atas)</p>
+</div>
+
+<!-- Screen 2 -->
+<div class="screen hidden" id="s2">
+  <h2>whaats ur namee??</h2>
+  <input id="name" placeholder="here :>">
+  <button onclick="start()">next</button>
+</div>
+
+<!-- Screen 3 -->
+<div class="screen hidden" id="s3">
+  <div id="text"></div>
+  <button onclick="restart()">back 2 home</button>
+</div>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8cfa07f7d6.mp3">
+</audio>
+
+<script>
+/* ===== bg bintang ===== */
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let stars = Array.from({length: 120}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: Math.random() * 1.5
+}));
+
+function drawStars() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "white";
+  stars.forEach(s => {
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fill();
+    s.y += 0.2;
+    if (s.y > canvas.height) s.y = 0;
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+/* ===== flow ===== */
+function next() {
+  document.getElementById("s1").classList.add("hidden");
+  const s2 = document.getElementById("s2");
+  s2.classList.remove("hidden");
+  s2.classList.add("pop");
+}
+
+
+function start() {
+  const name = document.getElementById("name").value || "kamu";
+  document.getElementById("s2").classList.add("hidden");
+  document.getElementById("s3").classList.remove("hidden");
+  document.getElementById("music").play();
+  launchConfetti();
+  typeText(name);
+}
+
+/* ===== typewriter ===== */
+function typeText(name) {
+  const text = `
+hi, ${name}!
+
+if you got this text, yes i really meant it for u.
+first thing first, terima kasih karena sudah bertahan sejauh ini.
+i know it is not easy to survive this year.
+ada hari-hari yang terasa ringan, ada juga yang rasanya berat.
+maybe this wasn’t your best year, but it doesn’t define your future.
+
+tahun baru tidak menjanjikan segalanya akan mudah.
+tapi semoga ia memberimu ruang untuk bernapas, waktu untuk pulih,
+dan keberanian untuk tetap berharap.
+
+u're not late, u're learning and growing.
+tetap apresiasi—sekecil apa prosesnya,
+karena it's still part of ur sacrifice.
+
+here's to what's next, happy new year! :D
+
+—the sweetest, neira <3
+  `;
+
+  let i = 0;
+  const target = document.getElementById("text");
+  target.innerHTML = "";
+
+  const interval = setInterval(() => {
+    target.innerHTML += text.charAt(i);
+    i++;
+    if (i >= text.length) clearInterval(interval);
+  }, 35);
+}
+
+function restart() {
+  location.reload();
+}
+
+const confetti = document.getElementById("confetti");
+const cctx = confetti.getContext("2d");
+confetti.width = window.innerWidth;
+confetti.height = window.innerHeight;
+
+let pieces = [];
+
+function launchConfetti() {
+  pieces = Array.from({ length: 150 }, () => ({
+    x: Math.random() * confetti.width,
+    y: Math.random() * confetti.height - confetti.height,
+    r: Math.random() * 6 + 2,
+    d: Math.random() * 5 + 2
+  }));
+}
+
+function drawConfetti() {
+  cctx.clearRect(0,0,confetti.width,confetti.height);
+  cctx.fillStyle = "#ffd369";
+  pieces.forEach(p => {
+    cctx.beginPath();
+    cctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    cctx.fill();
+    p.y += p.d;
+  });
+  requestAnimationFrame(drawConfetti);
+}
+drawConfetti();
+</script>
+
+</body>
+</html>
